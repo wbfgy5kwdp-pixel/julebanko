@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Julebanko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Julebanko – samme opbygning som Julepakkeleg: vært, storskærm og spillernes telefoner (QR-kode, ingen login).
+   COLOUR mørk gran #0a1f19, julerød #b3122b, guld #f2c14e, sne #fffaf3
+   TYPE Fredoka (display) + Nunito (tekst) */
+:root{color-scheme:dark;--bg:#0a1f19;--pine:#10392d;--pine2:#0b2a21;--red:#b3122b;--red2:#7c0b1d;--gold:#f2c14e;--snow:#fffaf3;--ink:#fffaf3;--mute:#b9cfc6;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:radial-gradient(120% 80% at 50% 0%,#14372c 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100%}
+button{font:inherit;cursor:pointer;color:inherit}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:18px 8px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top h1{font:700 30px/1.05 Fredoka,sans-serif;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.top small{color:var(--mute);font-size:14px;flex:1 1 220px}
+.seg{display:flex;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;padding:8px 16px;border-radius:999px;font-weight:800;font-size:14px;color:var(--mute);min-height:38px}
+.seg button[aria-pressed=true]{background:var(--snow);color:#14231e}
+.ghost{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;min-height:38px}
+.stage{display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start;padding-block:16px 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+body[data-mode=phone] .tvcol{display:none}
+body[data-mode=tv] .phonecol{display:none}
+body[data-mode=tv] .tvcol{flex-basis:100%;max-width:1400px}
+.phonecol{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:12px}
+.tvcol{flex:1 1 620px;max-width:1100px;display:flex;flex-direction:column;gap:10px}
+.cap{color:var(--mute);font-size:14px;text-align:center}
+/* ---------- telefon ---------- */
+.device{width:390px;height:812px;border-radius:56px;padding:12px;background:linear-gradient(145deg,#2a2a2e,#0c0c0e);box-shadow:0 0 0 2px #3a3a40,0 30px 60px rgba(0,0,0,.5);position:relative}
+.screen{width:100%;height:100%;border-radius:44px;overflow:hidden;position:relative;background:linear-gradient(180deg,var(--pine) 0%,var(--pine2) 100%);display:flex;flex-direction:column}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:30}
+.status{height:50px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font:700 15px Nunito,sans-serif}
+.apphead{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 8px;flex:none}
+.apphead b{font:700 24px/1 Fredoka,sans-serif}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px;white-space:nowrap}
+.iconbtn{border:0;background:rgba(255,255,255,.1);width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.view{flex:1;overflow-y:auto;padding:0 18px 12px;display:flex;flex-direction:column;gap:12px}
+.lastbox{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:20px;padding:10px 14px;flex:none}
+.lastbox .who{flex:1}
+.lastbox .who div{font-size:13px;color:var(--mute);font-weight:700}
+.lastbox .who b{font:700 20px/1.1 Fredoka,sans-serif;display:block}
+.prev{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:120px}
+.result{text-align:center;min-height:44px}
+.result b{font:700 20px/1.15 Fredoka,sans-serif;display:block}
+.result span{color:var(--mute);font-size:14px;font-weight:700}
+.big{border:0;width:100%;min-height:62px;border-radius:20px;background:var(--red);box-shadow:0 6px 0 var(--red2);font:700 21px Fredoka,sans-serif;color:#fff;transition:transform .1s,box-shadow .1s;flex:none}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red2)}
+.big:disabled{opacity:.55;cursor:default}
+.big.gold{background:var(--gold);color:#3b2600;box-shadow:0 6px 0 #a87b14}
+.small{border:0;border-radius:14px;min-height:44px;padding:8px 14px;font:700 16px Fredoka,sans-serif;background:rgba(255,255,255,.1);flex:none}
+.minilog{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px;padding:0 4px}
+.minilog div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:rgba(0,0,0,.2);padding:8px 10px 26px}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:800;color:var(--mute);min-height:44px}
+.tabs button[aria-pressed=true]{color:var(--gold)}
+.list{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:14px;padding:8px 12px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 14px Fredoka,sans-serif;color:#14231e;flex:none}
+.row .n{flex:1;font-weight:800}
+.row .n small{display:block;color:var(--mute);font-size:12px}
+.row button{border:0;background:rgba(255,255,255,.1);border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px}
+h3{font:700 20px Fredoka,sans-serif;margin:6px 0 0}
+label{font-weight:800;font-size:14px;display:block;margin-bottom:4px}
+textarea,input,select{width:100%;font:16px Nunito,sans-serif;background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
+select option{color:#000}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:13px;color:var(--mute)}
+.check{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;margin:0}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--gold)}
+/* banko-plade */
+.plate{background:var(--snow);color:#1d1a17;border-radius:16px;padding:8px;flex:none;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.plate .ph{display:flex;justify-content:space-between;font:700 13px Fredoka,sans-serif;color:var(--red);padding:0 4px 5px}
+.plate .ph span{color:#7a6a5a}
+.pg{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.c{aspect-ratio:1/.9;border:0;border-radius:8px;background:#efe6d8;font:700 17px Fredoka,sans-serif;color:#1d1a17;display:grid;place-items:center;padding:0;position:relative}
+.c.e{background:repeating-linear-gradient(135deg,#e7dccb 0 4px,#efe6d8 4px 8px)}
+.c.m{color:#fff}
+.c.m::before{content:"";position:absolute;inset:8%;border-radius:50%;background:var(--red);opacity:.9;z-index:0}
+.c span{position:relative;z-index:1}
+.c.m.new::before{animation:stamp .4s cubic-bezier(.2,.8,.2,1.3)}
+@keyframes stamp{from{transform:scale(1.8);opacity:0}}
+.prow-done{box-shadow:inset 0 0 0 2px var(--gold);border-radius:9px}
+/* kugle */
+.ball{--b:64px;width:var(--b);height:var(--b);border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff 0%,#fff 32%,var(--bc,#f2c14e) 33%,color-mix(in srgb,var(--bc,#f2c14e) 70%,#000) 100%);box-shadow:0 calc(var(--b)*.08) calc(var(--b)*.18) rgba(0,0,0,.35),inset 0 calc(var(--b)*-.06) calc(var(--b)*.12) rgba(0,0,0,.25)}
+.ball span{width:62%;height:62%;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 calc(var(--b)*.34)/1 Fredoka,sans-serif;color:#1d1a17;box-shadow:inset 0 0 0 calc(var(--b)*.02) rgba(0,0,0,.08)}
+.ball.mini{--b:28px}
+.ball.mini span{font-size:11px}
+.ball.drop{animation:drop .9s cubic-bezier(.3,.7,.3,1)}
+@keyframes drop{0%{transform:translateY(-120%) rotate(-200deg);opacity:0}55%{transform:translateY(6%) rotate(10deg);opacity:1}75%{transform:translateY(-6%)}100%{transform:none}}
+.ball.spin{animation:spin .25s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hostball{display:grid;place-items:center;height:200px;border-radius:24px;background:radial-gradient(70% 60% at 50% 60%,#1b5a46,#0d3026);position:relative;overflow:hidden;flex:none}
+.ladder{display:flex;flex-direction:column;gap:6px}
+.ladder div{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.06);border-radius:12px;padding:7px 12px;font-weight:800;font-size:14px}
+.ladder div.now{outline:2px solid var(--gold)}
+.ladder div.won{color:var(--gold)}
+.ladder div span:last-child{text-align:right;color:var(--mute)}
+.ladder div.won span:last-child{color:var(--gold)}
+.mboard{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.mboard i{font-style:normal;text-align:center;font:700 13px/26px Fredoka,sans-serif;border-radius:6px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.4)}
+.mboard i.d{background:var(--snow);color:#1d1a17}
+.mboard i.l{background:var(--gold);color:#3b2600}
+/* modal + toast */
+.modal{position:absolute;inset:0;background:rgba(5,15,12,.72);display:grid;place-items:center;padding:22px;z-index:20;backdrop-filter:blur(2px)}
+.card{width:100%;background:var(--snow);color:#1d1a17;border-radius:26px;padding:22px 20px 18px;text-align:center;position:relative;animation:flip .6s cubic-bezier(.2,.8,.2,1.1);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.card::before{content:"";position:absolute;inset:8px;border:2px dashed #d9b14a;border-radius:20px;pointer-events:none}
+.card .kind{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:4px 12px}
+.card h4{font:700 30px/1.1 Fredoka,sans-serif;margin:10px 0 6px;color:var(--red)}
+.card p{margin:0 0 14px;font-size:16px}
+.card .acts{display:flex;flex-direction:column;gap:8px;position:relative}
+.card .acts button{border:0;border-radius:14px;min-height:48px;font:700 17px Fredoka,sans-serif;background:var(--red);color:#fff}
+@keyframes flip{from{transform:perspective(800px) rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.toast{position:absolute;left:16px;right:16px;top:58px;background:var(--gold);color:#3b2600;border-radius:16px;padding:10px 14px;font-weight:800;font-size:14px;z-index:15;animation:tdrop 4s forwards}
+.toast.bad{background:#ffd0d6;color:#5f0a19}
+@keyframes tdrop{0%{transform:translateY(-20px);opacity:0}8%,85%{transform:none;opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+/* sne + konfetti */
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.snow b{position:absolute;top:-10px;width:var(--z);height:var(--z);border-radius:50%;background:#fff;opacity:.7;animation:fall var(--d) linear var(--l) infinite}
+@keyframes fall{to{transform:translate(var(--x),var(--h))}}
+.conf{position:absolute;left:50%;top:45%;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:25;animation:boom 1.4s cubic-bezier(.1,.6,.3,1) forwards}
+@keyframes boom{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.conn{margin:0 18px 8px;border-radius:14px;padding:8px 12px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;flex:none}
+.conn.ok{background:rgba(143,227,192,.14);color:#8fe3c0}
+.conn.warn{background:rgba(242,193,78,.16);color:var(--gold)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.wait{padding:30px 10px;text-align:center;color:var(--mute);font-weight:700}
+.wait b{display:block;font:700 24px Fredoka,sans-serif;color:var(--ink);margin-bottom:6px}
+.on{width:10px;height:10px;border-radius:50%;background:#3ddc97;box-shadow:0 0 0 2px rgba(0,0,0,.3);flex:none}
+.off{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25);flex:none}
+.qr{background:#fff;border-radius:14px;padding:6px;display:flex;align-items:center;gap:8px;color:#3b0a14}
+.qr:empty{display:none}
+.qr svg{width:76px;height:76px;display:block}
+.qr span{font:700 15px/1.15 Fredoka,sans-serif;width:86px;padding-right:4px}
+/* ---------- storskærm ---------- */
+.tvframe{background:#050807;border-radius:18px;padding:10px;box-shadow:0 0 0 2px #26302c,0 30px 60px rgba(0,0,0,.5)}
+.tvwrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:var(--red2)}
+.tvwrap:fullscreen{border-radius:0;background:#000;display:grid;place-items:center}
+.tv{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:radial-gradient(90% 90% at 30% 20%,#c8173a 0%,#9e1b2c 45%,#5f0a19 100%);display:grid;grid-template-columns:330px 1fr 300px;grid-template-rows:96px 1fr 118px;gap:0 28px;padding:30px 44px 26px;font-family:Nunito,sans-serif;color:var(--snow)}
+.tvh{grid-column:1/4;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.tvh h2{font:700 60px/1 Fredoka,sans-serif;margin:0;letter-spacing:-.02em;display:flex;align-items:center;gap:16px}
+.tvh .stat{display:flex;gap:14px}
+.tvh .stat div{background:rgba(0,0,0,.25);border-radius:18px;padding:10px 20px;text-align:right}
+.tvh .stat small{display:block;font-size:15px;font-weight:800;color:#ffd9de}
+.tvh .stat b{font:700 34px/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.tvball{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;position:relative;z-index:2}
+.tvball .pad{width:300px;height:280px;border-radius:40px;background:radial-gradient(70% 60% at 50% 60%,#1b5a46,#0b2a21);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:inset 0 -10px 30px rgba(0,0,0,.35)}
+.tvball .say{font:700 30px/1.1 Fredoka,sans-serif;text-align:center}
+.tvball .prev{max-width:none;justify-content:center;gap:8px}
+.tvboard{position:relative;z-index:2;display:grid;grid-template-columns:repeat(10,1fr);grid-auto-rows:1fr;gap:6px;align-self:center;height:430px}
+.tvboard i{font-style:normal;display:grid;place-items:center;border-radius:10px;background:rgba(0,0,0,.2);color:rgba(255,255,255,.35);font:700 24px Fredoka,sans-serif;transition:background .4s,color .4s}
+.tvboard i.d{background:var(--snow);color:#5f0a19}
+.tvboard i.l{background:var(--gold);color:#3b2600;box-shadow:0 0 0 3px #fff}
+.tvside{position:relative;z-index:2;display:flex;flex-direction:column;gap:12px;align-self:center}
+.tvprize{background:rgba(0,0,0,.22);border-radius:20px;padding:14px 18px}
+.tvprize small{display:block;font-size:15px;font-weight:800;color:#ffd9de}
+.tvprize b{font:700 28px/1.1 Fredoka,sans-serif;display:block}
+.tvprize.now{background:var(--gold);color:#3b2600}
+.tvprize.now small{color:#6b4a00}
+.tvprize.won b{color:var(--gold)}
+.tvprize .w{font-size:16px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvp{grid-column:1/4;display:flex;gap:10px;align-items:end;position:relative;z-index:2}
+.tvp .lbl{font:700 20px/1.1 Fredoka,sans-serif;width:120px;flex:none;align-self:center}
+.chip{background:rgba(0,0,0,.24);border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;height:74px;flex:1 1 0;max-width:200px}
+.chip .av{width:40px;height:40px;font-size:16px}
+.chip .n{font-weight:800;font-size:17px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .m{font-size:14px;font-weight:800;color:#ffd9de}
+.chip.hot{background:var(--gold);color:#3b2600}
+.chip.hot .m{color:#6b4a00}
+.tvcard{position:absolute;inset:0;background:rgba(40,0,8,.6);display:grid;place-items:center;z-index:10}
+.tvcard .card{width:680px;padding:40px}
+.tvcard .card h4{font-size:84px;margin:14px 0 4px}
+.tvcard .card p{font-size:30px;font-weight:800}
+.tvcard .card .kind{font-size:20px;padding:6px 18px}
+.tvsnow b{opacity:.55}
+@media(max-width:520px){
+ .top{padding-block:10px 4px}
+ .top small{display:none}
+ .stage{padding:0 0 24px;gap:20px}
+ body[data-mode=phone] .phonecol .cap,body[data-mode=phone] .top h1{display:none}
+ body[data-mode=phone] .device{width:100vw;height:calc(100svh - 64px);border-radius:0;padding:0;box-shadow:none;background:none}
+ body[data-mode=phone] .screen{border-radius:0}
+ body[data-mode=phone] .notch,body[data-mode=phone] .status{display:none}
+ .device{width:min(390px,calc(100vw - 32px))}
+ .tvcol{padding:0 16px}
+}
+@media(prefers-reduced-motion:reduce){.snow,.conf{display:none}.ball.drop,.ball.spin,.c.m.new::before{animation:none}.card{animation:none}}
+</style>
+</head><body>
+<header class="top">
+  <h1><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#b3122b"/><circle cx="15" cy="15" r="8" fill="#fffaf3"/><text x="15" y="19.5" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="12" fill="#1d1a17">7</text></svg>Julebanko</h1>
+  <div class="seg" role="group" aria-label="Visning">
+    <button data-mode="phone">Spiller</button>
+    <button data-mode="both">Vært</button>
+    <button data-mode="tv">Storskærm</button>
+  </div>
+  <small id="topNote">Åbn denne side på computeren ved storskærmen. Spillerne scanner QR-koden og får deres egne bankoplader på telefonen. Ingen login.</small>
+</header>
+
+<main class="stage">
+  <section class="phonecol">
+    <div class="device">
+      <div class="notch"></div>
+      <div class="screen" id="phone">
+        <div class="status"><span id="clock">19:30</span><span><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#fff"/><rect x="10" y="2" width="3" height="10" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg></span></div>
+        <div class="apphead"><b>Banko</b><span style="display:flex;gap:8px;align-items:center"><span class="pill" id="pPill"></span><button class="iconbtn" id="mute" aria-label="Lyd til/fra"></button></span></div>
+        <div id="pConn"></div>
+        <div class="view" id="vJoin" hidden></div>
+        <div class="view" id="vPlay"></div>
+        <div class="view" id="vBoard" hidden></div>
+        <div class="view" id="vFolk" hidden></div>
+        <div class="view" id="vSet" hidden>
+          <h3>Opsætning</h3>
+          <label class="check"><input type="checkbox" id="setAuto"> Kryds automatisk af på telefonerne</label>
+          <div class="note">Slået fra: spillerne skal selv trykke på tallene, som ved et rigtigt bankobord. Gevinster tjekkes altid mod de trukne tal.</div>
+          <div class="two">
+            <div><label for="setTimer">Træk tal automatisk</label><select id="setTimer"><option value="0">Nej, værten trykker</option><option value="6">Hvert 6. sekund</option><option value="10">Hvert 10. sekund</option><option value="15">Hvert 15. sekund</option></select></div>
+            <div><label for="setMax">Plader per spiller</label><select id="setMax"><option value="1">1 plade</option><option value="2">Op til 2</option><option value="3">Op til 3</option><option value="6">Op til 6</option></select></div>
+          </div>
+          <label class="check"><input type="checkbox" id="setSpeak"> Læs tallene højt på storskærmen</label>
+          <div><label for="setPrizes">Gevinster (valgfrit, én per linje)</label><textarea id="setPrizes" rows="3" placeholder="Fx: Flaske rødvin&#10;Julestjerne&#10;Stor kurv"></textarea></div>
+          <button class="big" id="newGame">Start ny runde</button>
+          <button class="small" id="clearPlayers">Fjern alle deltagere</button>
+          <div class="note">Der spilles om 1 række, 2 rækker og fuld plade. Når en spiller trykker BANKO, tjekker appen pladen. Får to spillere samme gevinst på samme tal, deler de.</div>
+        </div>
+        <div class="modal" id="pModal" hidden></div>
+        <div id="pToast"></div>
+        <nav class="tabs" id="tabs"></nav>
+      </div>
+    </div>
+    <div class="cap" id="pCap">Værtens kontrolpanel</div>
+  </section>
+
+  <section class="tvcol">
+    <div class="tvframe"><div class="tvwrap" id="tvwrap"><div class="tv" id="tv">
+      <div class="snow tvsnow" data-n="40"></div>
+      <div class="tvh"><h2><svg width="58" height="58" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#0f4a39"/><circle cx="15" cy="15" r="8" fill="#fffaf3"/><text x="15" y="19.5" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="12" fill="#1d1a17">7</text></svg>Julebanko</h2><div style="display:flex;gap:14px;align-items:center"><div class="stat" id="tvStat"></div><div class="qr" id="tQR"></div></div></div>
+      <div class="tvball"><div class="pad"><div class="snow" data-n="14"></div><div id="tBall"></div></div><div class="say" id="tSay"></div><div class="prev" id="tPrev"></div></div>
+      <div class="tvboard" id="tBoard"></div>
+      <div class="tvside" id="tSide"></div>
+      <div class="tvp" id="tPlayers"></div>
+      <div id="tvOver"></div>
+    </div></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="cap" style="text-align:left" id="tvNote"></span><button class="ghost" id="fs">Fuld skærm</button></div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const RUM=new URLSearchParams(location.search).get("rum");let CODE=null,peer=null,conn=null;const conns=new Set();
+const KEY="julebanko";
+const COLORS=["#f2c14e","#ff8fa0","#8fe3c0","#ffd7a1","#a8d8ff","#e6b8ff","#ffb37a","#c9f08a"];
+const TENS=["#f2c14e","#ff8fa0","#8fe3c0","#a8d8ff","#e6b8ff","#ffb37a","#c9f08a","#ffd7a1","#7fd1ff"];
+const PRIZE=["1 række","2 rækker","Fuld plade"];
+const OOPS=["Nissen ryster på hovedet. Tjek dine tal igen!","Ikke helt endnu. Bordet må gerne sige \"åååh\"!","Falsk banko! Det koster en pebernød."];
+const DEMO_NAMES=["Mette","Jonas","Sofie","Lars","Camilla","Rasmus","Ida","Mikkel"];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const ini=n=>String(n).trim().split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase();
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rid=(n=8)=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let x="";for(let i=0;i<n;i++)x+=a[Math.floor(Math.random()*a.length)];return x};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const tensCol=n=>TENS[Math.min(8,Math.floor(n/10))];
+
+/* ---------- bankoplader (dansk: 3 rækker × 9 kolonner, 5 tal per række, 1–90) ---------- */
+function seedOf(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0}
+function rng(seed){let a=seedOf(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makePlate(r){
+ let rows;
+ for(;;){rows=[0,1,2].map(()=>shuffle([0,1,2,3,4,5,6,7,8],r).slice(0,5));const cnt=Array(9).fill(0);rows.forEach(x=>x.forEach(c=>cnt[c]++));if(cnt.every(c=>c>0))break}
+ const g=[0,1,2].map(()=>Array(9).fill(0));
+ for(let c=0;c<9;c++){const lo=c===0?1:c*10,hi=c===8?90:c*10+9;const rs=[0,1,2].filter(i=>rows[i].includes(c));const pool=[];for(let n=lo;n<=hi;n++)pool.push(n);const nums=shuffle(pool,r).slice(0,rs.length).sort((a,b)=>a-b);rs.forEach((ri,k)=>g[ri][c]=nums[k])}
+ return g;
+}
+const plateCache=new Map();
+function plates(seed,gid,n){const k=seed+":"+gid+":"+n;if(!plateCache.has(k)){const r=rng(seed+":"+gid);plateCache.set(k,Array.from({length:n},()=>makePlate(r)))}return plateCache.get(k)}
+const rowMiss=(row,set)=>row.filter(x=>x&&!set.has(x)).length;
+const rowsDone=(g,set)=>g.filter(row=>rowMiss(row,set)===0).length;
+function missing(g,set,need){return g.map(row=>rowMiss(row,set)).sort((a,b)=>a-b).slice(0,need).reduce((a,b)=>a+b,0)}
+function playerMissing(p,set){if(!S||S.stage>2)return 99;const pl=plates(p.seed,S.gid,p.n);return Math.min(...pl.map(g=>missing(g,set,S.stage+1)))}
+
+/* ---------- tilstand ---------- */
+function fresh(players,o){return{gid:rid(5),drawn:[],stage:0,wins:[],players:players||[],paused:false,show:null,rolling:false,autoSec:o?o.autoSec:0,autoMark:o?o.autoMark:true,maxPlates:o?o.maxPlates:3,speak:o?o.speak:true,prizes:o?o.prizes:[],res:[],fx:0,on:[],log:[{t:"Ny runde. Vi spiller om 1 række først!",c:"card"}]}}
+function sample(){
+ const s=fresh(DEMO_NAMES.map((n,i)=>({id:"demo"+i,name:n,seed:"demo-"+n,n:1+(i%2)})));
+ const r=rng("sample");const all=shuffle(Array.from({length:90},(_,i)=>i+1),r);s.drawn=all.slice(0,23);s.log=[{t:`Trak ${s.drawn[22]}`,c:"roll"},{t:`Trak ${s.drawn[21]}`,c:"roll"},{t:`Trak ${s.drawn[20]}`,c:"roll"}];return s;
+}
+let S=null,muted=false,seenFx=-1,seenDraw=-1,seenRes=null,primed=false,tab="vPlay";
+let mode="both",role="local",roomState="wait",waiting=false,lastDrawAt=0;
+let ME={id:ls.get(KEY+"-id")||rid(10),name:ls.get(KEY+"-name")||"",seed:ls.get(KEY+"-seed")||rid(10),n:+(ls.get(KEY+"-n")||1)};
+ls.set(KEY+"-id",ME.id);ls.set(KEY+"-seed",ME.seed);
+let joined=!!ME.name;
+const LOCAL_ID="local-dig";
+
+/* ---------- lyd ---------- */
+let ac=null;
+function ctx(){if(muted)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}catch(e){return null}}
+function tone(f,t0,d,type,vol){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(vol||.15,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+const sfxRoll=()=>{for(let i=0;i<9;i++)tone(300+Math.random()*400,i*.1+Math.random()*.03,.05,"triangle",.05)};
+const sfxBall=()=>{tone(660,0,.25,"sine",.12);tone(990,.08,.3,"sine",.06)};
+const sfxWin=()=>[784,988,1175,1568].forEach((f,i)=>{tone(f,i*.12,.5,"triangle",.12);tone(f*2,i*.12,.25,"sine",.04)});
+const sfxBad=()=>[392,330].forEach((f,i)=>tone(f,i*.18,.3,"sawtooth",.04));
+let daVoice=null;
+function findVoice(){try{daVoice=speechSynthesis.getVoices().find(v=>/^da/i.test(v.lang))||null}catch(e){}}
+try{findVoice();speechSynthesis.onvoiceschanged=findVoice}catch(e){}
+function say(n){if(muted||!S||!S.speak||!daVoice)return;try{const u=new SpeechSynthesisUtterance(String(n));u.voice=daVoice;u.lang=daVoice.lang;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+document.querySelectorAll(".snow").forEach(s=>{const n=+s.dataset.n;let h="";for(let i=0;i<n;i++){const z=2+Math.random()*5;h+=`<b style="left:${Math.random()*100}%;--z:${z}px;--d:${6+Math.random()*8}s;--l:${-Math.random()*12}s;--x:${(Math.random()-.5)*60}px;--h:${s.classList.contains("tvsnow")?760:300}px"></b>`}s.innerHTML=h});
+function burst(host){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const cs=["#f2c14e","#fff","#d42a43","#8fe3c0"];for(let i=0;i<46;i++){const e=document.createElement("span");e.className="conf";const a=Math.random()*Math.PI*2,d=90+Math.random()*190;e.style.cssText=`background:${cs[i%4]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-60}px;--r:${Math.random()*720}deg`;host.appendChild(e);setTimeout(()=>e.remove(),1500)}}
+
+/* ---------- spil-logik (kører hos værten) ---------- */
+function log(t,c){S.log.unshift({t,c});S.log=S.log.slice(0,12)}
+const last=()=>S.drawn.length?S.drawn[S.drawn.length-1]:null;
+function canDraw(){return S&&!S.rolling&&!S.paused&&S.stage<3&&S.drawn.length<90}
+function draw(){
+ if(!canDraw())return;
+ const left=[];for(let n=1;n<=90;n++)if(!S.drawn.includes(n))left.push(n);
+ const v=pick(left);S.rolling=true;S.next=v;lastDrawAt=Date.now();commit();
+ setTimeout(()=>{S.rolling=false;S.drawn.push(v);delete S.next;log(`Trak ${v}`,"roll");if(S.drawn.length===90&&S.stage<3)log("Alle 90 tal er trukket","card");lastDrawAt=Date.now();commit()},1200);
+}
+function prizeName(s){const p=S.prizes&&S.prizes[s];return PRIZE[s]+(p?` – ${p}`:"")}
+function claim(pid,k){
+ const p=S.players.find(x=>x.id===pid);if(!p)return;
+ if(S.res.some(r=>r.id===pid&&r.k===k))return;
+ const set=new Set(S.drawn),pl=plates(p.seed,S.gid,p.n),best=Math.max(...pl.map(g=>rowsDone(g,set)));
+ let s=-1;
+ if(S.stage<3&&best>=S.stage+1)s=S.stage;
+ else if(S.stage>0){const prev=S.wins.filter(w=>w.s===S.stage-1);if(prev.length&&prev[0].at===S.drawn.length&&best>=S.stage&&!prev.some(w=>w.pid===pid))s=S.stage-1}
+ let t;
+ if(s>=0){
+  S.wins.push({s,pid,name:p.name,at:S.drawn.length});if(s===S.stage)S.stage++;
+  S.paused=true;S.show={s,names:S.wins.filter(w=>w.s===s).map(w=>w.name)};S.fx++;
+  t=`BANKO! Du har ${PRIZE[s].toLowerCase()}!`;log(`BANKO! ${p.name} har ${PRIZE[s].toLowerCase()}`,"gift");
+ }else{t=S.stage>2?"Runden er slut. Vent på næste runde.":S.drawn.length===0?"Der er ikke trukket nogen tal endnu.":pick(OOPS);if(S.stage<3&&S.drawn.length)log(`${p.name} råbte banko lidt for tidligt`,"card")}
+ S.res.unshift({id:pid,k,ok:s>=0,t});S.res=S.res.slice(0,12);
+ commit();
+}
+function goOn(){if(!S.paused)return;S.paused=false;S.show=null;lastDrawAt=Date.now();if(S.stage<3)log(`Nu spiller vi om ${PRIZE[S.stage].toLowerCase()}`,"card");commit()}
+function upsertPlayer(d){
+ if(!d||typeof d.id!=="string"||typeof d.name!=="string"||typeof d.seed!=="string")return null;
+ const name=d.name.trim().slice(0,18);if(!name)return null;
+ const n=Math.max(1,Math.min(S.maxPlates,parseInt(d.n)||1));
+ let p=S.players.find(x=>x.id===d.id);
+ if(p){if(p.name!==name||p.n!==n||p.seed!==d.seed){if(S.drawn.length===0||!S.wins.length){p.n=n;p.seed=d.seed.slice(0,20)}p.name=name;return true}return false}
+ if(S.players.length>=60)return null;
+ S.players.push({id:d.id.slice(0,20),name,seed:d.seed.slice(0,20),n});log(`${name} er med`,"card");return true;
+}
+
+/* ---------- gem, send og modtag ---------- */
+function wire(){return{...S,sentAt:Date.now()}}
+function emitState(){if(role!=="host")return;const m={type:"state",s:wire()};conns.forEach(c=>{try{if(c.open)c.send(m)}catch(e){}})}
+function commit(){if(role!=="player")ls.set(KEY+"-v1",JSON.stringify(S));emitState();render()}
+function onState(d){if(role!=="player")return;if(!d||!Array.isArray(d.players)||!Array.isArray(d.drawn))return;S=d;waiting=false;if(joined&&!S.players.some(p=>p.id===ME.id))sendHello();render()}
+function sendHello(){if(role==="player"&&joined&&conn&&conn.open)try{conn.send({type:"hello",id:ME.id,name:ME.name,seed:ME.seed,n:ME.n})}catch(e){}}
+let claimN=+(ls.get(KEY+"-k")||0);
+function sendClaim(){claimN++;ls.set(KEY+"-k",claimN);if(role==="player"){if(!conn||!conn.open)return;try{conn.send({type:"claim",id:ME.id,k:claimN})}catch(e){};waiting=true;render();setTimeout(()=>{if(waiting){waiting=false;render()}},5000)}else claim(LOCAL_ID,claimN)}
+function updateOn(){if(role!=="host"||!S)return;const on=new Set();conns.forEach(c=>{if(c.open&&c.pid)on.add(c.pid)});const arr=[...on].sort();if(JSON.stringify(arr)!==JSON.stringify(S.on||[])){S.on=arr;commit()}}
+function onConn(c){conns.add(c);
+ c.on("open",()=>{try{c.send({type:"state",s:wire()})}catch(e){}});
+ c.on("data",d=>{if(!d||typeof d!=="object")return;
+  if(d.type==="hello"){c.pid=typeof d.id==="string"?d.id:null;if(upsertPlayer(d))commit()}
+  else if(d.type==="claim"&&typeof d.id==="string"&&typeof d.k==="number"&&d.id===c.pid)claim(d.id,d.k);
+  updateOn()});
+ const bye=()=>{conns.delete(c);updateOn()};c.on("close",bye);c.on("error",bye)}
+function startHost(fresh){
+ if(peer||typeof Peer==="undefined"){if(typeof Peer==="undefined"){roomState="none";render()}return}
+ CODE=(!fresh&&ls.get(KEY+"-code"))||rid(6);ls.set(KEY+"-code",CODE);
+ roomState="wait";peer=new Peer(KEY+"-"+CODE);
+ peer.on("open",()=>{roomState="on";drawQR();render()});
+ peer.on("connection",onConn);
+ peer.on("disconnected",()=>{roomState="off";render();setTimeout(()=>{try{peer.reconnect()}catch(e){}},2000)});
+ peer.on("error",e=>{if(e&&e.type==="unavailable-id"){try{peer.destroy()}catch(x){}peer=null;startHost(true)}else if(e&&(e.type==="network"||e.type==="server-error"||e.type==="socket-error")){roomState="off";render()}});
+}
+let retry=null;
+function startPlayer(){
+ if(typeof Peer==="undefined"){roomState="none";render();return}
+ const dial=()=>{if(!peer||peer.destroyed)return;if(conn&&conn.open)return;roomState=S?"off":"wait";render();
+  conn=peer.connect(KEY+"-"+RUM,{reliable:true});
+  conn.on("open",()=>{roomState="on";sendHello();render()});
+  conn.on("data",d=>{if(d&&d.type==="state")onState(d.s)});
+  conn.on("close",()=>{roomState="off";render();clearTimeout(retry);retry=setTimeout(dial,2500)});
+  setTimeout(()=>{if(conn&&!conn.open){try{conn.close()}catch(e){}clearTimeout(retry);retry=setTimeout(dial,500)}},8000)};
+ peer=new Peer();
+ peer.on("open",dial);
+ peer.on("disconnected",()=>{setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
+ peer.on("error",e=>{if(e&&e.type==="peer-unavailable"){roomState=S?"off":"gone";render();clearTimeout(retry);retry=setTimeout(dial,4000)}});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!(conn&&conn.open)){if(peer.disconnected)try{peer.reconnect()}catch(e){};dial()}});
+}
+
+/* ---------- visning ---------- */
+const ball=(n,size,cls)=>n==null?`<div class="ball ${cls||""}" style="--b:${size}px;--bc:#cfc4b2"><span>?</span></div>`:`<div class="ball ${cls||""}" style="--b:${size}px;--bc:${tensCol(n)}"><span>${n}</span></div>`;
+const tel=()=>{const n=(S.on||[]).length;return n+(n===1?" telefon":" telefoner")};
+const myId=()=>role==="player"?ME.id:LOCAL_ID;
+const meP=()=>S&&S.players.find(p=>p.id===myId());
+let marks=new Set(),marksG=null;
+function loadMarks(){if(!S||marksG===S.gid)return;marksG=S.gid;try{marks=new Set(JSON.parse(ls.get(KEY+"-marks-"+S.gid)||"[]"))}catch(e){marks=new Set()}}
+function saveMarks(){ls.set(KEY+"-marks-"+S.gid,JSON.stringify([...marks]))}
+let flashNew=null;
+function plateHTML(g,i,set,cnt){
+ const done=rowsDone(g,set);
+ return `<div class="plate"><div class="ph">Plade ${i+1}${cnt>1?` af ${cnt}`:""}<span>${done?done+(done===1?" række":" rækker")+" fuld":""}</span></div><div class="pg">${g.map(row=>row.map(n=>{if(!n)return`<i class="c e"></i>`;const m=S.autoMark?set.has(n):marks.has(n);return`<button class="c${m?" m":""}${m&&n===flashNew?" new":""}" data-num="${n}" aria-pressed="${m}"><span>${n}</span></button>`}).join("")).join("")}</div></div>`;
+}
+function ladderHTML(){return `<div class="ladder">${PRIZE.map((x,s)=>{const w=S.wins.filter(v=>v.s===s);const p=S.prizes&&S.prizes[s];return `<div class="${s===S.stage?"now":""}${w.length?" won":""}"><span>${esc(x)}${p?`<br><small style="font-weight:700;color:var(--mute)">${esc(p)}</small>`:""}</span><span>${w.length?esc(w.map(v=>v.name).join(", ")):s===S.stage?"Spilles nu":""}</span></div>`}).join("")}</div>`}
+function boardHTML(set,l){let h="";for(let n=1;n<=90;n++)h+=`<i class="${n===l?"l":set.has(n)?"d":""}">${n}</i>`;return h}
+function setTabs(){
+ const T={vPlay:[role==="host"?"Spil":"Plader",`<svg width="24" height="24" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 5v14M16 5v14M2 12h20" stroke="currentColor" stroke-width="2"/></svg>`],
+  vBoard:["Tal",`<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`],
+  vFolk:["Deltagere",`<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 14c2.5 0 4 1.6 4.6 4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`],
+  vSet:["Opsætning",`<svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2l2.2 4.6 5 .7-3.6 3.5.9 5L12 13.4 7.5 15.8l.9-5L4.8 7.3l5-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 16v6M9 22h6" stroke="currentColor" stroke-width="2"/></svg>`]};
+ const list=role==="host"?["vPlay","vFolk","vSet"]:role==="player"?["vPlay","vBoard","vFolk"]:["vPlay","vBoard","vSet"];
+ if(!list.includes(tab))tab="vPlay";
+ const nav=$("tabs"),key=list.join()+tab;
+ if(nav.dataset.k!==key){nav.dataset.k=key;nav.style.gridTemplateColumns=`repeat(${list.length},1fr)`;nav.innerHTML=list.map(v=>`<button data-tab="${v}" aria-pressed="${v===tab}">${T[v][1]}${T[v][0]}</button>`).join("")}
+ ["vPlay","vBoard","vFolk","vSet"].forEach(v=>$(v).hidden=v!==tab);
+}
+function renderConn(){
+ let h="";
+ if(role==="player"){
+  if(roomState==="off")h=`<div class="conn warn"><span class="dot"></span>Forbindelsen er tabt. Prøver igen…</div>`;
+  else if(roomState==="on"&&S)h=`<div class="conn ok"><span class="dot"></span>Live med storskærmen${joined?" · Du er "+esc(ME.name):""}</div>`;
+ }else if(mode!=="tv"){
+  if(role==="host")h=roomState==="on"?`<div class="conn ok"><span class="dot"></span>Live · ${tel()} forbundet · kode ${esc(CODE)}</div>`:`<div class="conn warn"><span class="dot"></span>${roomState==="none"?"Ingen forbindelse til internettet":"Starter live-forbindelse…"}</div>`;
+  else h=`<div class="conn warn"><span class="dot"></span>Demo: kun på denne enhed</div>`;
+ }
+ $("pConn").innerHTML=h;
+}
+function renderJoin(){
+ const v=$("vJoin");
+ if(roomState==="wait"&&!S){v.innerHTML=`<div class="wait"><b>Forbinder til storskærmen…</b>Et øjeblik. Hold telefonen på samme wifi som computeren, hvis det driller.</div>`;return}
+ if(roomState==="gone"&&!S){v.innerHTML=`<div class="wait"><b>Storskærmen er ikke startet</b>Værten skal have banko åben på computeren. Vi prøver igen automatisk.</div>`;return}
+ if(roomState==="none"){v.innerHTML=`<div class="wait"><b>Kan ikke forbinde</b>Tjek at telefonen har internet, og scan QR-koden på storskærmen igen.</div><button class="big gold" data-act="demo">Prøv demoen</button>`;return}
+ if(!S){v.innerHTML=`<div class="wait"><b>Venter på storskærmen…</b>Den dukker op her, så snart den er klar.</div>`;return}
+ if(v.dataset.k==="form")return;
+ v.dataset.k="form";
+ const max=S.maxPlates||3;
+ v.innerHTML=`<h3>Vær med i banko</h3><div class="note">Skriv dit navn, så kan de andre se, hvem der råber banko.</div>
+  <div><label for="jName">Dit navn</label><input id="jName" maxlength="18" autocomplete="given-name" value="${esc(ME.name)}"></div>
+  <div><label for="jN">Antal plader</label><select id="jN">${Array.from({length:max},(_,i)=>`<option value="${i+1}"${i+1===Math.min(ME.n,max)?" selected":""}>${i+1} ${i?"plader":"plade"}</option>`).join("")}</select></div>
+  <button class="big gold" data-act="join">Få mine plader</button>`;
+}
+function render(){
+ const joining=role==="player"&&(!S||!joined);
+ renderConn();
+ $("mute").innerHTML=muted?`<svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6" stroke="#fff" stroke-width="2"/></svg>`:`<svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" fill="none" stroke="#fff" stroke-width="2"/></svg>`;
+ $("vJoin").hidden=!joining;$("tabs").hidden=joining;
+ if(joining){["vPlay","vBoard","vFolk","vSet"].forEach(v=>$(v).hidden=true);$("pModal").hidden=true;$("pPill").textContent="";renderJoin();if(!S)return}
+ else $("vJoin").dataset.k="";
+ const set=new Set(S.drawn),l=last(),done=S.stage>2;
+ const sorted=S.players.map(p=>({p,m:playerMissing(p,set)}));
+ $("pPill").textContent=done?"Runden er slut":`${S.drawn.length} / 90 tal`;
+ if(!joining){
+ setTabs();loadMarks();
+ const prevs=S.drawn.slice(-6,-1).reverse().map(n=>ball(n,28,"mini")).join("");
+ const lastBox=`<div class="lastbox">${S.rolling?ball(null,58,"spin"):ball(l,58,"")}<div class="who"><div>${S.rolling?"Kuglen ruller…":l?"Sidste tal":"Ingen tal endnu"}</div><b>${done?"Fuld plade vundet!":"Spiller om "+esc(PRIZE[S.stage].toLowerCase())}</b></div><div class="prev">${prevs}</div></div>`;
+ const P=$("vPlay");
+ if(role==="host"){
+  let btn;
+  if(done)btn=`<button class="big gold" data-act="new">Start ny runde</button>`;
+  else if(S.paused)btn=`<button class="big gold" data-act="goon">Fortsæt: spil om ${esc(PRIZE[S.stage].toLowerCase())}</button>`;
+  else if(S.drawn.length>=90)btn=`<button class="big" disabled>Alle tal er trukket</button>`;
+  else btn=`<button class="big" data-act="draw" ${S.rolling?"disabled":""}>${S.rolling?"Kuglen ruller…":"Træk et tal"}</button>`;
+  P.innerHTML=`<div class="hostball">${S.rolling?ball(null,130,"spin"):ball(l,130,seenDrawKey()?"drop":"")}</div>
+   <div class="result"><b>${S.rolling?"Kuglen ruller…":l?`Tal ${S.drawn.length}: ${l}`:"Klar til første tal"}</b><span>${S.autoSec&&!S.paused&&!done?`Trækker automatisk hvert ${S.autoSec}. sekund`:done?"Tak for spillet":"Tryk for at trække"}</span></div>
+   ${btn}${ladderHTML()}<div class="minilog">${S.log.slice(0,4).map(x=>`<div>${esc(x.t)}</div>`).join("")}</div>`;
+ }else{
+  const me=meP();
+  if(!me){P.innerHTML=lastBox+`<div class="wait"><b>Melder dig til…</b>Et øjeblik.</div>`}
+  else{
+   const pl=plates(me.seed,S.gid,me.n),miss=Math.min(...pl.map(g=>missing(g,set,Math.min(S.stage,2)+1)));
+   const won=S.wins.filter(w=>w.pid===me.id).map(w=>PRIZE[w.s].toLowerCase());
+   const hint=done?(won.length?`Du vandt ${won.join(" og ")}. Godt gået!`:"Runden er slut. Tak for spillet!"):S.paused?"Gevinst! Værten fortsætter om lidt":S.autoMark?(miss===0?"Du har den! Tryk BANKO":miss===1?"Du mangler kun 1 tal!":`Du mangler ${miss} tal til ${PRIZE[S.stage].toLowerCase()}`):"Tryk på tallene, når de bliver trukket";
+   const local=role==="local"?(done?`<button class="small" data-act="new">Ny runde</button>`:S.paused?`<button class="small" data-act="goon">Fortsæt spillet</button>`:`<button class="small" data-act="draw" ${S.rolling||S.drawn.length>=90?"disabled":""}>Træk et tal (vært)</button>`):"";
+   P.innerHTML=lastBox+pl.map((g,i)=>plateHTML(g,i,set,pl.length)).join("")+`<div class="result" style="min-height:0"><span>${esc(hint)}</span></div><button class="big gold" data-act="claim" ${waiting||done||S.paused||S.rolling?"disabled":""}>${waiting?"Tjekker…":`BANKO!${done?"":" ("+esc(PRIZE[S.stage].toLowerCase())+")"}`}</button>${local}`;
+  }
+ }
+ flashNew=null;
+ $("vBoard").innerHTML=`<h3>Trukne tal</h3><div class="note">${S.drawn.length} af 90 tal. Det gule er det seneste.</div><div class="mboard">${boardHTML(set,l)}</div><h3>Gevinster</h3>${ladderHTML()}`;
+ $("vFolk").innerHTML=`<h3>Deltagere (${S.players.length})</h3><div class="note">${role==="host"?"Spillerne melder sig selv til ved at scanne QR-koden.":"Dem, der spiller med lige nu."}</div><div class="list">${S.players.map(p=>{const w=S.wins.filter(v=>v.pid===p.id).map(v=>PRIZE[v.s]);return `<div class="row">${(S.on||[]).includes(p.id)||p.id===LOCAL_ID||p.id.startsWith("demo")?'<span class="on" title="Forbundet"></span>':'<span class="off" title="Ikke forbundet"></span>'}<div class="av" style="background:${COLORS[S.players.indexOf(p)%COLORS.length]}">${esc(ini(p.name))}</div><span class="n">${esc(p.name)}${p.id===myId()?" (dig)":""}<small>${p.n} ${p.n>1?"plader":"plade"}${w.length?" · Vandt "+esc(w.join(", ").toLowerCase()):""}</small></span>${role==="host"?`<button data-kick="${esc(p.id)}">Fjern</button>`:""}</div>`}).join("")||'<div class="note">Ingen endnu. Vis QR-koden på storskærmen.</div>'}</div>${role==="player"?`<button class="ghost" data-act="leave" style="margin-top:6px">Skift navn eller antal plader</button>`:""}`;
+ // gevinst-kort på telefonen
+ const m=$("pModal");
+ if(S.show&&role!=="host"){const key="w"+S.show.s+S.show.names.join();if(m.dataset.id!==key){m.dataset.id=key;const mine=S.wins.some(w=>w.s===S.show.s&&w.pid===myId());m.innerHTML=`<div class="card"><span class="kind">${esc(prizeName(S.show.s))}</span><h4>BANKO!</h4><p>${mine?"Du har vundet! Hent din gevinst.":esc(S.show.names.join(" og "))+(S.show.names.length>1?" deler gevinsten.":" har vundet.")}</p><div class="acts"><button data-act="closecard">Luk</button></div></div>`;m.hidden=false}}
+ else if(!S.show){m.hidden=true;m.dataset.id=""}
+ }
+ renderTV(set,l,done,sorted);
+ effects();
+}
+let drawKey="";
+function seenDrawKey(){const k=S.gid+S.drawn.length;if(k!==drawKey){drawKey=k;return true}return false}
+let tvDrawKey="";
+function renderTV(set,l,done,sorted){
+ const cur=done?"Runden er slut":PRIZE[S.stage];
+ $("tvStat").innerHTML=`<div><small>Tal trukket</small><b>${S.drawn.length} / 90</b></div><div><small>Vi spiller om</small><b>${esc(cur)}</b></div>`;
+ const k=S.gid+S.drawn.length+(S.rolling?"r":"");
+ if($("tBall").dataset.k!==k){$("tBall").dataset.k=k;$("tBall").innerHTML=S.rolling?ball(null,200,"spin"):ball(l,200,primed?"drop":"")}
+ $("tSay").textContent=S.rolling?"Kuglen ruller…":l?`Tal nummer ${S.drawn.length}`:"Klar?";
+ $("tPrev").innerHTML=S.drawn.slice(-6,-1).reverse().map(n=>ball(n,44,"")).join("");
+ $("tBoard").innerHTML=boardHTML(set,S.rolling?null:l);
+ $("tSide").innerHTML=PRIZE.map((x,s)=>{const w=S.wins.filter(v=>v.s===s);const p=S.prizes&&S.prizes[s];return `<div class="tvprize${s===S.stage?" now":""}${w.length?" won":""}"><small>${s===S.stage?"Spilles nu":w.length?"Vundet af":"Senere"}${p?" · "+esc(p):""}</small><b>${esc(x)}</b>${w.length?`<div class="w">${esc(w.map(v=>v.name).join(", "))}</div>`:""}</div>`}).join("");
+ const hot=sorted.filter(o=>o.m<99).sort((a,b)=>a.m-b.m).slice(0,6);
+ $("tPlayers").innerHTML=done||!S.players.length?(S.players.length?"":`<div class="lbl" style="width:auto">Scan QR-koden for at få dine bankoplader</div>`):`<div class="lbl">Tættest på</div>`+hot.map(o=>{const i=S.players.indexOf(o.p);return `<div class="chip${o.m<=1?" hot":""}"><div class="av" style="background:${COLORS[i%COLORS.length]}">${esc(ini(o.p.name))}</div><div style="min-width:0;flex:1"><div class="n">${esc(o.p.name)}</div><div class="m">${o.m===0?"Har banko!":o.m===1?"Mangler 1 tal!":`Mangler ${o.m}`}</div></div></div>`}).join("");
+ const o=$("tvOver");
+ if(S.show){const key="w"+S.show.s+S.show.names.join();if(o.dataset.id!==key){o.dataset.id=key;o.innerHTML=`<div class="tvcard"><div class="card"><span class="kind">${esc(prizeName(S.show.s))}</span><h4>BANKO!</h4><p>${esc(S.show.names.join(" og "))}${S.show.names.length>1?" deler gevinsten":" har vundet"}</p></div></div>`}}
+ else{o.dataset.id="";o.innerHTML=""}
+ $("tvNote").textContent=role==="host"?(location.protocol==="file:"?"Siden er åbnet som lokal fil. Læg den på en webadresse, så telefonerne kan finde den.":roomState==="on"?`Live: ${tel()} forbundet. Spillerne scanner QR-koden eller åbner ${joinURL()}`:"Starter live-forbindelse…"):"";
+}
+function effects(){
+ const r=S.res&&S.res[0];
+ if(!primed){seenFx=S.fx;seenDraw=S.gid+S.drawn.length;seenRes=r?r.id+r.k:null;primed=true;return}
+ const dk=S.gid+S.drawn.length+(S.rolling?"r":"");
+ if(dk!==seenDraw){seenDraw=dk;if(S.rolling)sfxRoll();else if(S.drawn.length){sfxBall();if(role!=="player"&&mode!=="phone")say(last());flashNew=last()}}
+ if(S.fx!==seenFx){seenFx=S.fx;sfxWin();burst($("tv"));if(S.show&&S.wins.some(w=>w.s===S.show.s&&w.pid===myId())||role==="host")burst($("phone"))}
+ if(r&&r.id+r.k!==seenRes){seenRes=r.id+r.k;if(r.id===myId()&&role!=="host"){waiting=false;const tt=$("pToast");tt.innerHTML=`<div class="toast${r.ok?"":" bad"}">${esc(r.t)}</div>`;if(!r.ok)sfxBad();setTimeout(()=>{tt.innerHTML=""},4000);render()}}
+}
+function joinURL(){return location.origin+location.pathname+"?rum="+CODE}
+function drawQR(){const q=$("tQR");if(role!=="host"||!CODE||location.protocol==="file:"&&!window.__test){q.innerHTML="";return}try{const g=qrcode(0,"M");g.addData(joinURL());g.make();q.innerHTML=g.createSvgTag({cellSize:3,margin:0,scalable:true})+"<span>Scan og få plader</span>"}catch(e){q.innerHTML=""}}
+
+/* tv-skalering */
+const wrap=$("tvwrap"),tv=$("tv");
+function fit(){const W=wrap.clientWidth,H=wrap.clientHeight;if(!W)return;const s=Math.min(W/1280,H/720);tv.style.transform=`translate(${(W-1280*s)/2}px,${(H-720*s)/2}px) scale(${s})`}
+new ResizeObserver(fit).observe(wrap);
+$("fs").onclick=()=>{try{(wrap.requestFullscreen||wrap.webkitRequestFullscreen).call(wrap).catch(()=>{})}catch(e){}};
+
+/* roller */
+let forceDemo=false;
+function loadLocal(){try{const j=JSON.parse(ls.get(KEY+"-v1"));if(j&&Array.isArray(j.players)&&Array.isArray(j.drawn)){j.rolling=false;delete j.next;return j}}catch(e){}return sample()}
+function ensureLocalPlayer(){if(role==="local"&&S&&!S.players.some(p=>p.id===LOCAL_ID)){S.players.unshift({id:LOCAL_ID,name:"Dig",seed:ME.seed,n:Math.min(2,S.maxPlates)});ls.set(KEY+"-v1",JSON.stringify(S))}}
+function decideRole(){
+ const old=role;
+ if(RUM&&!forceDemo)role="player";else role=mode==="phone"?"local":"host";
+ if(role!==old){
+  if(role==="player"){S=null;primed=false}
+  else if(old==="player"||!S){S=loadLocal();primed=false}
+  if(role==="host")startHost(false);
+  emitState();
+ }
+ ensureLocalPlayer();
+ drawQR();
+}
+function setMode(m){if(RUM&&!forceDemo)m="phone";mode=m;document.querySelector(".seg").hidden=!!RUM&&!forceDemo;document.body.dataset.mode=m;document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));const h=m==="tv"?"#storskaerm":m==="phone"?"#spiller":"#vaert";if(location.hash!==h)history.replaceState(null,"",h);$("pCap").textContent=m==="phone"?"Spillerens telefon":"Værtens kontrolpanel";decideRole();render();requestAnimationFrame(fit)}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{forceDemo=false;setMode(b.dataset.mode)});
+function modeFromHash(){const h=location.hash;return h==="#storskaerm"?"tv":(h==="#spiller"||h==="#telefon")?"phone":(h==="#vaert"||h==="#begge")?"both":(innerWidth>=900?"both":"phone")}
+addEventListener("hashchange",()=>setMode(modeFromHash()));
+
+$("phone").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b||b.disabled||b.id==="newGame"||b.id==="clearPlayers"||b.id==="mute")return;
+ ctx();
+ if(b.dataset.tab){tab=b.dataset.tab;if(tab==="vSet")fillSet();render();return}
+ if(b.dataset.num){if(S.autoMark)return;const n=+b.dataset.num;if(marks.has(n))marks.delete(n);else{marks.add(n);flashNew=n}saveMarks();render();return}
+ if(b.dataset.kick){S.players=S.players.filter(p=>p.id!==b.dataset.kick);commit();return}
+ const a=b.dataset.act;
+ if(a==="demo"){forceDemo=true;setMode("phone");return}
+ if(a==="join"){const nm=$("jName").value.trim().slice(0,18);if(!nm){$("jName").focus();return}ME.name=nm;ME.n=+$("jN").value||1;ls.set(KEY+"-name",nm);ls.set(KEY+"-n",ME.n);joined=true;tab="vPlay";sendHello();render();return}
+ if(a==="leave"){joined=false;$("vJoin").dataset.k="";render();return}
+ if(a==="closecard"){$("pModal").hidden=true;return}
+ if(a==="claim"){sendClaim();return}
+ if(role==="player")return;
+ if(a==="draw")draw();else if(a==="goon")goOn();else if(a==="new"){tab="vSet";fillSet();render()}
+});
+$("mute").onclick=e=>{e.stopPropagation();muted=!muted;try{if(muted)speechSynthesis.cancel()}catch(x){}render()};
+function fillSet(){$("setAuto").checked=!!S.autoMark;$("setTimer").value=String(S.autoSec||0);$("setMax").value=String(S.maxPlates||3);$("setSpeak").checked=!!S.speak;$("setPrizes").value=(S.prizes||[]).join("\n")}
+function readSet(){return{autoMark:$("setAuto").checked,autoSec:+$("setTimer").value||0,maxPlates:+$("setMax").value||3,speak:$("setSpeak").checked,prizes:$("setPrizes").value.split("\n").map(s=>s.trim().slice(0,40)).slice(0,3)}}
+["setAuto","setTimer","setMax","setSpeak","setPrizes"].forEach(id=>$(id).addEventListener("change",()=>{Object.assign(S,readSet());S.players.forEach(p=>p.n=Math.min(p.n,S.maxPlates));commit()}));
+$("newGame").onclick=()=>{const keep=S.players.filter(p=>!p.id.startsWith("demo"));S=fresh(keep,readSet());S.players.forEach(p=>p.n=Math.min(p.n,S.maxPlates));S.on=[];ensureLocalPlayer();updateOn();tab="vPlay";marksG=null;commit()};
+$("clearPlayers").onclick=()=>{S.players=[];ensureLocalPlayer();commit()};
+setInterval(()=>{const d=new Date();$("clock").textContent=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");if(role!=="player"&&S&&S.autoSec&&canDraw()&&Date.now()-lastDrawAt>S.autoSec*1000)draw()},500);
+setInterval(()=>{if(role==="host")emitState()},3000);
+
+function start(){
+ mode=modeFromHash();
+ if(RUM){mode="phone";role="player"}
+ else S=loadLocal();
+ setMode(mode);
+ if(RUM)startPlayer();
+}
+start();
+}
+</script>
+</body></html>
